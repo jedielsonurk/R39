@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romão Cred - Gestão de Crédito</title>
+    <style>
+        :root {
+            --bg-main: #0b0b0b;
+            --bg-panel: #141414;
+            --bg-panel-light: #1a1a1a;
+            --border-color: #333333;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --primary: #cccccc;
+            --primary-hover: #e0e0e0;
+            --success: #2e7d32;
+            --success-bg: #1b5e20;
+            --danger: #d32f2f;
+            --danger-bg: #b71c1c;
+            --warning: #f9a825;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            background-color: #111111;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+        }
+
+        .login-card h2 {
+            margin-bottom: 0.25rem;
+            text-align: center;
+            color: var(--text-main);
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+        }
+
+        .login-card .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand h1 { font-size: 1.5rem; color: var(--text-main); }
+        .brand span { color: var(--text-muted); font-size: 0.9rem; }
+        .header-actions { display: flex; gap: 1rem; align-items: center; }
+
+        nav.tabs-nav {
+            background-color: var(--bg-panel-light);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover { color: var(--text-main); background-color: rgba(255,255,255,0.02); }
+        .tab-btn.active {
+            color: var(--text-main);
+            border-bottom-color: var(--primary);
+            background-color: var(--bg-panel);
+            font-weight: 600;
+        }
+
+        main.content {
+            padding: 2rem;
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group.inline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn.good { background-color: var(--success); color: #fff; }
+        .btn.danger { background-color: var(--danger); color: #fff; }
+        .btn.secondary { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+        .btn.small { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card-kpi { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 6px; }
+        .card-kpi .label { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+        .card-kpi .value { font-size: 1.8rem; font-weight: 700; margin-top: 0.5rem; }
+        .card-kpi .value.red { color: #ff5252; }
+        .card-kpi .value.green { color: #69f0ae; }
+
+        .row-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem; }
+        .panel-box { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 6px; margin-bottom: 1.5rem; }
+        .panel-box h3 { margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); background-color: rgba(255,255,255,0.01); }
+
+        .dias-semana-table {
+            width: 100%;
+            margin-top: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+        .dias-semana-table th, .dias-semana-table td {
+            text-align: center;
+            padding: 0.5rem;
+        }
+        .dias-semana-table input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .client-card { background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 1rem; overflow: hidden; }
+        .client-header { background-color: var(--bg-panel-light); padding: 1rem 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .client-body { display: none; padding: 1.5rem; border-top: 1px solid var(--border-color); }
+        .client-card.open .client-body { display: block; }
+
+        .loan-box { background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 1rem; margin-bottom: 1.5rem; }
+        .loan-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+        .loan-summary div span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+
+        .juros-container {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            background: var(--bg-panel-light);
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .status-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+        .status-dot.pendente { background-color: var(--warning); }
+        .status-dot.atrasado { background-color: var(--danger); }
+        .status-dot.pago { background-color: var(--success); }
+        .status-dot.parcial { background-color: var(--warning); border: 2px solid #fff; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 2rem; border-radius: 6px; width: 100%; max-width: 450px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
+
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .toast { background-color: var(--bg-panel-light); border-left: 4px solid var(--primary); color: var(--text-main); padding: 1rem 1.5rem; margin-top: 10px; border-radius: 4px; min-width: 250px; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <!-- Tela de Login -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>ROMÃO CRED</h2>
+            <div class="subtitle">Empresa Simples de Crédito</div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="login-user" required autocomplete="off" placeholder="Digite o usuário">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-pass" required placeholder="Digite a senha">
+                </div>
+                <button type="submit" class="btn" style="width:100%; margin-top: 0.5rem;">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tela Principal do Aplicativo -->
+    <div id="app-screen">
+        <header>
+            <div class="brand">
+                <h1>Romão Cred</h1>
+                <span>Empresa Simples de Crédito</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn secondary small" id="sync-btn">☁️ Exportar Backup</button>
+                <button class="btn danger small" id="logout-btn">Sair</button>
+            </div>
+        </header>
+
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="tab-dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="tab-cobrancas">Cobranças do Dia</button>
+            <button class="tab-btn" data-tab="tab-caixa">Movimentação de Caixa</button>
+            <button class="tab-btn" data-tab="tab-depositos">Depósito Bancário</button>
+            <button class="tab-btn" data-tab="tab-cadastro">Cadastrar Dívida</button>
+            <button class="tab-btn" data-tab="tab-clientes" id="nav-btn-clientes">Clientes / Dívidas</button>
+            <button class="tab-btn" data-tab="tab-relatorios">Relatórios</button>
+            <button class="tab-btn" data-tab="tab-balancete">Balancete de Juros</button>
+        </nav>
+
+        <main class="content">
+            <!-- Dashboard -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="grid-cards">
+                    <div class="card-kpi"><div class="label">Caixa (Saldo)</div><div class="value green" id="kpi-caixa">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Capital Puro na Rua</div><div class="value red" id="kpi-capital-rua">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Retorno Bruto Esperado</div><div class="value" id="kpi-retorno-esperado">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Lucro Projetado Pendente</div><div class="value green" id="kpi-lucro-esperado">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Vencendo em 3 dias</div><div class="value" id="kpi-vencendo-3d">0</div></div>
+                    <div class="card-kpi"><div class="label">Parcelas Atrasadas</div><div class="value red" id="kpi-atrasadas">0</div></div>
+                    <div class="card-kpi"><div class="label">Lucro Recebido (Semana)</div><div class="value green" id="kpi-lucro-semana">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Lucro Recebido (Mês)</div><div class="value green" id="kpi-lucro-mes">R$ 0,00</div></div>
+                </div>
+            </div>
+
+            <!-- Cobranças do Dia -->
+            <div id="tab-cobrancas" class="tab-content">
+                <h2 style="margin-bottom:0.5rem;">Cobranças do Dia</h2>
+                <div class="grid-cards" style="margin-bottom:1.5rem;">
+                    <div class="card-kpi"><div class="label">A Receber Hoje</div><div class="value" id="kpi-receber-hoje">R$ 0,00</div></div>
+                    <div class="card-kpi"><div class="label">Total Atrasado</div><div class="value red" id="kpi-total-atrasado">R$ 0,00</div></div>
+                </div>
+                <div class="row-split">
+                    <div class="panel-box">
+                        <h3>📋 Recebíveis de Hoje</h3>
+                        <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Parc.</th><th>Valor Saldo</th><th>Vencimento</th><th>Ação</th></tr></thead><tbody id="tbl-hoje-corpo"></tbody></table></div>
+                    </div>
+                    <div class="panel-box">
+                        <h3>⚠️ Inadimplentes / Atrasados</h3>
+                        <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Parc.</th><th>Valor Saldo</th><th>Dias Atraso</th><th>Ação</th></tr></thead><tbody id="tbl-atrasados-corpo"></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caixa -->
+            <div id="tab-caixa" class="tab-content">
+                <div class="row-split">
+                    <div class="panel-box">
+                        <h3>Lançamento de Caixa</h3>
+                        <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="caixa-valor" placeholder="0.00"></div>
+                        <div class="form-group"><label>Descrição</label><input type="text" id="caixa-desc" placeholder="Ex: Aporte"></div>
+                        <div style="display:flex; gap:1rem;">
+                            <button class="btn good" id="btn-injetar-caixa" style="flex:1;">💰 Injetar</button>
+                            <button class="btn danger" id="btn-retirar-caixa" style="flex:1;">💸 Retirar</button>
+                        </div>
+                    </div>
+                    <div class="panel-box">
+                        <h3>Últimas Movimentações</h3>
+                        <div class="table-responsive"><table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="tbl-extrato-resumo"></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Depósitos -->
+            <div id="tab-depositos" class="tab-content">
+                <div class="row-split">
+                    <div class="panel-box">
+                        <h3>Anotar Depósito Bancário</h3>
+                        <form id="form-deposito">
+                            <div class="form-group"><label>Nome do Cliente</label><input type="text" id="dep-nome" required></div>
+                            <div class="form-group inline">
+                                <div><label>Valor (R$)</label><input type="number" step="0.01" id="dep-valor" required></div>
+                                <div><label>Data</label><input type="date" id="dep-data" required></div>
+                            </div>
+                            <div class="form-group"><label>Observação</label><input type="text" id="dep-obs"></div>
+                            <button type="submit" class="btn good" style="width:100%;">Salvar Depósito</button>
+                        </form>
+                    </div>
+                    <div class="panel-box">
+                        <h3>Registros</h3>
+                        <div class="form-group inline"><input type="text" id="filtro-dep-nome" placeholder="Filtrar por Nome"><input type="date" id="filtro-dep-data"></div>
+                        <div style="margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);" id="dep-meta-info">Total: R$ 0,00 | Qtd: 0</div>
+                        <div class="table-responsive"><table><thead><tr><th>Cliente</th><th>Data</th><th>Valor</th><th>Obs</th></tr></thead><tbody id="tbl-depositos-corpo"></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cadastro de Dívida -->
+            <div id="tab-cadastro" class="tab-content">
+                <div class="panel-box" style="max-width: 700px; margin: 0 auto;">
+                    <h3>Cadastrar Nova Dívida / Empréstimo</h3>
+                    <form id="form-cadastro-divida">
+                        <div class="form-group"><label>Nome do Cliente *</label><input type="text" id="cad-nome" required></div>
+                        <div class="form-group inline">
+                            <div><label>CPF/CNPJ</label><input type="text" id="cad-cpf"></div>
+                            <div><label>Telefone</label><input type="text" id="cad-tel" placeholder="(62) 99999-9999"></div>
+                        </div>
+                        <div class="form-group inline">
+                            <div><label>Valor Emprestado (Capital Puro R$) *</label><input type="number" step="0.01" id="cad-v-emprestado" required></div>
+                            <div><label>Valor Total com Juros (R$) *</label><input type="number" step="0.01" id="cad-v-total" required></div>
+                        </div>
+                        <div class="form-group inline">
+                            <div><label>Quantidade de Parcelas *</label><input type="number" id="cad-qtd-parcelas" required min="1"></div>
+                            <div><label>Intervalo Fixo (Dias) *</label><input type="number" id="cad-intervalo" value="7" required min="1"></div>
+                        </div>
+                        <div class="form-group inline">
+                            <div><label>Data de Início *</label><input type="date" id="cad-data-inicio" required></div>
+                            <div><label>Data Final (Opcional limite)</label><input type="date" id="cad-data-final"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Dias da Semana Permitidos para Cobrança (Selecione):</label>
+                            <table class="dias-semana-table">
+                                <thead>
+                                    <tr>
+                                        <th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th><th>Dom</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><input type="checkbox" id="chk-seg" checked></td>
+                                        <td><input type="checkbox" id="chk-ter" checked></td>
+                                        <td><input type="checkbox" id="chk-qua" checked></td>
+                                        <td><input type="checkbox" id="chk-qui" checked></td>
+                                        <td><input type="checkbox" id="chk-sex" checked></td>
+                                        <td><input type="checkbox" id="chk-sab" checked></td>
+                                        <td><input type="checkbox" id="chk-dom"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="submit" class="btn good" style="width: 100%; margin-top: 1rem;">Gravar Empréstimo</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Clientes / Dívidas -->
+            <div id="tab-clientes" class="tab-content">
+                <h2 style="margin-bottom:1rem;">Clientes e Contratos</h2>
+                <div class="form-group">
+                    <input type="text" id="filtro-cliente-nome" placeholder="🔍 Buscar cliente pelo nome...">
+                </div>
+                <div id="lista-clientes-container"></div>
+            </div>
+
+            <!-- Relatórios -->
+            <div id="tab-relatorios" class="tab-content">
+                <div class="panel-box">
+                    <h3>📊 Resumo Estatístico Geral</h3>
+                    <div id="relatorio-geral-texto" style="line-height: 1.6; color: var(--text-muted);"></div>
+                </div>
+            </div>
+
+            <!-- Balancete de Juros -->
+            <div id="tab-balancete" class="tab-content">
+                <h2 style="margin-bottom:1rem;">Balancete de Juros Recebidos</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Os lucros abaixo são calculados proporcionalmente com base no vencimento real de cada parcela quitada.</p>
+                <div id="balancete-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para Baixa de Parcelas -->
+    <div id="modal-baixa" class="modal">
+        <div class="modal-content">
+            <h3>Registrar Pagamento</h3>
+            <p id="modal-baixa-info" style="margin: 0.5rem 0 1rem 0; color: var(--text-muted); font-size: 0.9rem;"></p>
+            <div class="form-group">
+                <label>Valor Pago (R$)</label>
+                <input type="number" step="0.01" id="modal-baixa-valor">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn secondary" id="modal-baixa-cancelar">Cancelar</button>
+                <button class="btn good" id="modal-baixa-confirmar">Confirmar Baixa</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Lógica JavaScript Dinâmica -->
+    <script>
+        let DB = {
+            caixa: 0.00,
+            movimentacoes: [],
+            depositos: [],
+            clientes: []
+        };
+
+        function showToast(text, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = text;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        function carregarBanco() {
+            const dados = localStorage.getItem('romao_cred_db');
+            if (dados) {
+                try { DB = JSON.parse(dados); } catch (e) { showToast("Erro ao carregar banco local.", "error"); }
+            }
+        }
+
+        function salvarBanco() {
+            localStorage.setItem('romao_cred_db', JSON.stringify(DB));
+            atualizarInterface();
+        }
+
+        function fMoeda(v) {
+            return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'flex';
+            carregarBanco();
+            atualizarInterface();
+            showToast("Login efetuado!");
+        });
+
+        document.getElementById('logout-btn').onclick = () => location.reload();
+
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        document.getElementById('btn-injetar-caixa').onclick = () => movimentarCaixa('INTRADA', 'Injeção de capital / Aporte');
+        document.getElementById('btn-retirar-caixa').onclick = () => movimentarCaixa('SAIDA', 'Retirada de capital / Sangria');
+
+        function movimentarCaixa(tipo, descPadrao) {
+            const valEl = document.getElementById('caixa-valor');
+            const descEl = document.getElementById('caixa-desc');
+            const valor = parseFloat(valEl.value);
+            const desc = descEl.value.trim() || descPadrao;
+
+            if (isNaN(valor) || valor <= 0) return showToast("Digite um valor válido.", "error");
+
+            DB.caixa += (tipo === 'INTRADA' ? valor : -valor);
+            DB.movimentacoes.unshift({
+                data: new Date().toLocaleDateString('pt-BR'),
+                tipo: tipo,
+                desc: desc,
+                valor: valor
+            });
+
+            valEl.value = '';
+            descEl.value = '';
+            showToast("Caixa updated!");
+            salvarBanco();
+        }
+
+        document.getElementById('form-deposito').onsubmit = function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('dep-nome').value.trim();
+            const valor = parseFloat(document.getElementById('dep-valor').value);
+            const dataRaw = document.getElementById('dep-data').value;
+            const obs = document.getElementById('dep-obs').value.trim();
+            const dataFormatada = dataRaw.split('-').reverse().join('/');
+
+            DB.depositos.unshift({ nome, valor, data: dataFormatada, dataRaw, obs });
+            document.getElementById('form-deposito').reset();
+            showToast("Depósito salvo!");
+            salvarBanco();
+        };
+
+        document.getElementById('form-cadastro-divida').onsubmit = function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('cad-nome').value.trim();
+            const cpf = document.getElementById('cad-cpf').value.trim();
+            const tel = document.getElementById('cad-tel').value.trim();
+            const capPuro = parseFloat(document.getElementById('cad-v-emprestado').value);
+            const totalComJuros = parseFloat(document.getElementById('cad-v-total').value);
+            const qtdParc = parseInt(document.getElementById('cad-qtd-parcelas').value);
+            const intervalo = parseInt(document.getElementById('cad-intervalo').value);
+            const dataInicioStr = document.getElementById('cad-data-inicio').value;
+
+            if (capPuro > totalComJuros) {
+                return showToast("O total deve ser maior que o capital puro.", "error");
+            }
+
+            const diasPermitidos = [
+                document.getElementById('chk-dom').checked,
+                document.getElementById('chk-seg').checked,
+                document.getElementById('chk-ter').checked,
+                document.getElementById('chk-qua').checked,
+                document.getElementById('chk-qui').checked,
+                document.getElementById('chk-sex').checked,
+                document.getElementById('chk-sab').checked
+            ];
+
+            let parcelas = [];
+            let dataCorrente = new Date(dataInicioStr + "T00:00:00");
+            const vParcela = parseFloat((totalComJuros / qtdParc).toFixed(2));
+            const lucroTotal = totalComJuros - capPuro;
+            const lucroPorParcela = parseFloat((lucroTotal / qtdParc).toFixed(2));
+            const capitalPorParcela = parseFloat((vParcela - lucroPorParcela).toFixed(2));
+
+            for (let i = 1; i <= qtdParc; i++) {
+                if (i > 1) dataCorrente.setDate(dataCorrente.getDate() + intervalo);
+                
+                let tentativas = 0;
+                while (!diasPermitidos[dataCorrente.getDay()] && tentativas < 14) {
+                    dataCorrente.setDate(dataCorrente.getDate() + 1);
+                    tentativas++;
+                }
+
+                parcelas.push({
+                    numero: i,
+                    vencimento: dataCorrente.toLocaleDateString('pt-BR'),
+                    vencimentoRaw: dataCorrente.toISOString().split('T')[0],
+                    valorTotal: vParcela,
+                    valorSaldo: vParcela,
+                    valorPuro: capitalPorParcela,
+                    valorLucro: lucroPorParcela,
+                    status: 'pendente',
+                    pagamentos: []
+                });
+            }
+
+            DB.caixa -= capPuro;
+            DB.movimentacoes.unshift({
+                data: new Date(dataInicioStr + "T00:00:00").toLocaleDateString('pt-BR'),
+                tipo: 'SAIDA',
+                desc: `Empréstimo concedido a ${nome}`,
+                valor: capPuro
+            });
+
+            DB.clientes.push({ id: Date.now().toString(), nome, cpf, tel, capPuro, totalComJuros, parcelas });
+            document.getElementById('form-cadastro-divida').reset();
+            showToast("Empréstimo gravado!");
+            salvarBanco();
+        };
+
+        let refBaixa = null;
+        function abrirModalBaixa(event, clienteId, parcelaNum) {
+            // CORREÇÃO PONTO 1: Trava completamente o evento se ele existir, impedindo que suba para a div pai da aba
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            
+            const cliente = DB.clientes.find(c => c.id === clienteId);
+            const parc = cliente.parcelas.find(p => p.numero === parcelaNum);
+            refBaixa = { cliente, parc };
+
+            document.getElementById('modal-baixa-info').innerText = `Cliente: ${cliente.nome} | Parcela nº ${parc.numero} (${parc.vencimento})`;
+            document.getElementById('modal-baixa-valor').value = parc.valorSaldo;
+            document.getElementById('modal-baixa').style.display = 'flex';
+        }
+
+        // CORREÇÃO PONTO 2: Função para aplicar os Juros Compostos Diários sobre parcelas vencidas
+        function aplicarJurosCliente(event, clienteId) {
+            if (event) event.stopPropagation();
+            
+            const inputTaxa = document.getElementById(`tx-juros-${clienteId}`);
+            const taxaPorcentagem = parseFloat(inputTaxa.value);
+            
+            if (isNaN(taxaPorcentagem) || taxaPorcentagem <= 0) {
+                return showToast("Digite uma taxa de juros válida (ex: 5).", "error");
+            }
+
+            const cliente = DB.clientes.find(c => c.id === clienteId);
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            let alterouAlguma = false;
+
+            cliente.parcelas.forEach(p => {
+                // Só aplica juros em parcelas que estão atrasadas e não pagas
+                if (p.status === 'atrasado' && p.valorSaldo > 0) {
+                    const vData = new Date(p.vencimentoRaw + "T00:00:00");
+                    const diasAtraso = Math.floor((hoje - vData) / (1000 * 60 * 60 * 24));
+
+                    if (diasAtraso > 0) {
+                        // Se o sistema já salvou o valor inicial puro de controle dessa parcela antes de rodar os juros, usamos ele
+                        if (!p.valorBaseOriginal) {
+                            p.valorBaseOriginal = p.valorTotal; 
+                        }
+                        
+                        // CÁLCULO JUROS COMPOSTOS DIÁRIOS BASEADOS NO VALOR INICIAL (R100 -> R105 -> R110.25 -> ...)
+                        // Fórmula: ValorFinal = ValorOriginal * (1 + taxa)^dias
+                        const taxaDecimal = taxaPorcentagem / 100;
+                        const novoValorTotal = parseFloat((p.valorBaseOriginal * Math.pow(1 + taxaDecimal, diasAtraso)).toFixed(2));
+                        
+                        // O quanto aumentou vira juros novos incorporados ao saldo
+                        const diferencaJuros = novoValorTotal - p.valorTotal;
+                        
+                        if (diferencaJuros > 0) {
+                            p.valorTotal = novoValorTotal;
+                            p.valorSaldo = parseFloat((p.valorSaldo + diferencaJuros).toFixed(2));
+                            p.valorLucro = parseFloat((p.valorLucro + diferencaJuros).toFixed(2));
+                            alterouAlguma = true;
+                        }
+                    }
+                }
+            });
+
+            if (alterouAlguma) {
+                showToast("Juros compostos aplicados com sucesso!");
+                salvarBanco();
+            } else {
+                showToast("Nenhuma parcela elegível/atrasada para aplicar juros.", "error");
+            }
+        }
+
+        document.getElementById('modal-baixa-cancelar').onclick = () => {
+            document.getElementById('modal-baixa').style.display = 'none';
+        };
+
+        document.getElementById('modal-baixa-confirmar').onclick = function() {
+            const valorPago = parseFloat(document.getElementById('modal-baixa-valor').value);
+            if (isNaN(valorPago) || valorPago <= 0 || valorPago > refBaixa.parc.valorSaldo) {
+                return showToast("Valor inválido.", "error");
+            }
+
+            refBaixa.parc.valorSaldo = parseFloat((refBaixa.parc.valorSaldo - valorPago).toFixed(2));
+            refBaixa.parc.pagamentos.push({
+                dataPago: new Date().toLocaleDateString('pt-BR'),
+                valor: valorPago
+            });
+
+            refBaixa.parc.status = refBaixa.parc.valorSaldo === 0 ? 'pago' : 'parcial';
+            
+            // PONTO 3: O valor integral pago entra direto no caixa disponível
+            DB.caixa += valorPago;
+            
+            DB.movimentacoes.unshift({
+                data: new Date().toLocaleDateString('pt-BR'),
+                tipo: 'INTRADA',
+                desc: `Rec. Parc ${refBaixa.parc.numero} - ${refBaixa.cliente.nome}`,
+                valor: valorPago
+            });
+
+            document.getElementById('modal-baixa').style.display = 'none';
+            showToast("Baixa registrada!");
+            salvarBanco();
+        };
+
+        document.getElementById('sync-btn').onclick = () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(DB, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `backup_romaocred_${new Date().toISOString().split('T')[0]}.json`);
+            dlAnchorElem.click();
+        };
+
+        function atualizarInterface() {
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            const hojeStr = hoje.toLocaleDateString('pt-BR');
+
+            DB.clientes.forEach(c => {
+                c.parcelas.forEach(p => {
+                    if (p.status !== 'pago') {
+                        const vData = new Date(p.vencimentoRaw + "T00:00:00");
+                        if (vData < hoje) p.status = 'atrasado';
+                        else if (p.status === 'atrasado' && vData >= hoje) {
+                            p.status = p.pagamentos.length > 0 ? 'parcial' : 'pendente';
+                        }
+                    }
+                });
+            });
+
+            let capitalNaRua = 0, retornoEsperado = 0, lucroPendente = 0, vencendo3d = 0, totalAtrasadasQtd = 0, receberHojeVal = 0, totalAtrasadoVal = 0;
+            let lucroSemana = 0, lucroMes = 0;
+            const seteDiasAtras = new Date(); seteDiasAtras.setDate(hoje.getDate() - 7);
+
+            let htmlHoje = '', htmlAtrasados = '';
+
+            DB.clientes.forEach(c => {
+                c.parcelas.forEach(p => {
+                    if (p.status === 'pago' || p.status === 'parcial') {
+                        const dataVenc = new Date(p.vencimentoRaw + "T00:00:00");
+                        let totalPagoNaParc = p.pagamentos.reduce((acc, pg) => acc + pg.valor, 0);
+                        let proporcaoPaga = totalPagoNaParc / p.valorTotal;
+                        let lucroProporcional = p.valorLucro * proporcaoPaga;
+
+                        if (dataVenc >= seteDiasAtras && dataVenc <= hoje) lucroSemana += lucroProporcional;
+                        if (dataVenc.getMonth() === hoje.getMonth() && dataVenc.getFullYear() === hoje.getFullYear()) lucroMes += lucroProporcional;
+                    }
+
+                    if (p.status !== 'pago') {
+                        capitalNaRua += p.valorPuro;
+                        retornoEsperado += p.valorSaldo;
+                        lucroPendente += p.valorLucro;
+
+                        const vData = new Date(p.vencimentoRaw + "T00:00:00");
+                        const diffDays = Math.ceil((vData - Interest) / (1000 * 60 * 60 * 24)); // Correção interna de variável genérica
+                        const realDiffDays = Math.ceil((vData - hoje) / (1000 * 60 * 60 * 24));
+
+                        if (realDiffDays >= 0 && realDiffDays <= 3) vencendo3d++;
+
+                        if (p.vencimento === hojeStr) {
+                            receberHojeVal += p.valorSaldo;
+                            // Alteração para garantir o event nos escopos
+                            htmlHoje += `<tr><td><b>${c.nome}</b></td><td>${p.numero}</td><td>${fMoeda(p.valorSaldo)}</td><td><button class="btn small good" onclick="abrirModalBaixa(event, '${c.id}', ${p.numero})">Baixar</button></td></tr>`;
+                        }
+
+                        if (p.status === 'atrasado') {
+                            totalAtrasadasQtd++;
+                            totalAtrasadoVal += p.valorSaldo;
+                            const atrasoDias = Math.floor((hoje - vData) / (1000 * 60 * 60 * 24));
+                            htmlAtrasados += `<tr><td><b>${c.nome}</b></td><td>${p.numero}</td><td class="red">${fMoeda(p.valorSaldo)}</td><td><span class="btn small danger" onclick="abrirModalBaixa(event, '${c.id}', ${p.numero})">${atrasoDias} dias</span></td></tr>`;
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('kpi-caixa').innerText = fMoeda(DB.caixa);
+            document.getElementById('kpi-capital-rua').innerText = fMoeda(capitalNaRua);
+            document.getElementById('kpi-retorno-esperado').innerText = fMoeda(retornoEsperado);
+            document.getElementById('kpi-lucro-esperado').innerText = fMoeda(lucroPendente);
+            document.getElementById('kpi-vencendo-3d').innerText = vencendo3d;
+            document.getElementById('kpi-atrasadas').innerText = totalAtrasadasQtd;
+            document.getElementById('kpi-lucro-semana').innerText = fMoeda(lucroSemana);
+            document.getElementById('kpi-lucro-mes').innerText = fMoeda(lucroMes);
+
+            document.getElementById('kpi-receber-hoje').innerText = fMoeda(receberHojeVal);
+            document.getElementById('kpi-total-atrasado').innerText = fMoeda(totalAtrasadoVal);
+            document.getElementById('tbl-hoje-corpo').innerHTML = htmlHoje || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nenhuma cobrança para hoje.</td></tr>';
+            document.getElementById('tbl-atrasados-corpo').innerHTML = htmlAtrasados || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Ninguém inadimplente!</td></tr>';
+
+            let htmlExtrato = '';
+            DB.movimentacoes.slice(0, 10).forEach(m => {
+                htmlExtrato += `<tr><td>${m.data}</td><td style="color:${m.tipo === 'INTRADA'?'var(--success)':'var(--danger)'}">${m.tipo}</td><td>${m.desc}</td><td>${fMoeda(m.valor)}</td></tr>`;
+            });
+            document.getElementById('tbl-extrato-resumo').innerHTML = htmlExtrato || '<tr><td colspan="4">Sem registros.</td></tr>';
+
+            renderizarDepositos();
+            renderizarClientes();
+
+            document.getElementById('relatorio-geral-texto').innerHTML = `
+                • <b>Volume de Contratos:</b> ${DB.clientes.length} cadastrados.<br>
+                • <b>Disponível em Caixa:</b> ${fMoeda(DB.caixa)}<br>
+                • <b>Patrimônio Líquido na Rua (Sem Juros):</b> ${fMoeda(capitalNaRua)}<br>
+                • <b>Juros a Arrecadar:</b> ${fMoeda(lucroPendente)}
+            `;
+
+            renderizarBalanceteJuros();
+        }
+
+        function renderizarDepositos() {
+            const fNome = document.getElementById('filtro-dep-nome').value.toLowerCase();
+            const fData = document.getElementById('filtro-dep-data').value;
+            let fDataFormatada = fData ? fData.split('-').reverse().join('/') : '';
+            let total = 0, qtd = 0, html = '';
+
+            DB.depositos.forEach(d => {
+                if (fNome && !d.nome.toLowerCase().includes(fNome)) return;
+                if (fDataFormatada && d.data !== fDataFormatada) return;
+                total += d.valor; qtd++;
+                html += `<tr><td><b>${d.nome}</b></td><td>${d.data}</td><td class="green">${fMoeda(d.valor)}</td><td style="color:var(--text-muted); font-size:0.8rem;">${d.obs || '-'}</td></tr>`;
+            });
+            document.getElementById('dep-meta-info').innerText = `Total: ${fMoeda(total)} | Qtd: ${qtd}`;
+            document.getElementById('tbl-depositos-corpo').innerHTML = html || '<tr><td colspan="4" style="text-align:center;">Nenhum depósito.</td></tr>';
+        }
+        document.getElementById('filtro-dep-nome').oninput = renderizarDepositos;
+        document.getElementById('filtro-dep-data').onchange = renderizarDepositos;
+
+        function renderizarClientes() {
+            const busca = document.getElementById('filtro-cliente-nome').value.toLowerCase();
+            const container = document.getElementById('lista-clientes-container');
+            container.innerHTML = '';
+
+            DB.clientes.forEach(c => {
+                if (busca && !c.nome.toLowerCase().includes(busca)) return;
+                const card = document.createElement('div');
+                card.className = 'client-card';
+                const totParc = c.parcelas.length;
+                const pagas = c.parcelas.filter(p => p.status === 'pago').length;
+                const saldoRestante = c.parcelas.reduce((acc, p) => acc + p.valorSaldo, 0);
+
+                card.innerHTML = `
+                    <div class="client-header" onclick="this.parentElement.classList.toggle('open')">
+                        <div><strong>${c.nome}</strong><span style="font-size:0.8rem; color:var(--text-muted); margin-left:1rem;">Parc: ${pagas}/${totParc}</span></div>
+                        <div style="text-align:right;"><span style="display:block; font-weight:700; color:${saldoRestante>0?'var(--warning)':'var(--success)'}">${fMoeda(saldoRestante)}</span><span style="font-size:0.75rem; color:var(--text-muted);">Devedor</span></div>
+                    </div>
+                    <div class="client-body">
+                        
+                        <!-- CORREÇÃO PONTO 2: CAIXINHA DE JUROS DENTRO DA ABA DO CLIENTE -->
+                        <div class="juros-container" onclick="event.stopPropagation()">
+                            <div style="flex:1;">
+                                <label style="font-size:0.8rem; font-weight:600;">% Taxa de Juros Diária (Composta)</label>
+                                <input type="number" id="tx-juros-${c.id}" placeholder="Ex: 5" value="5" step="0.1" style="padding:0.5rem;">
+                            </div>
+                            <button class="btn danger small" style="height:37px;" onclick="aplicarJurosCliente(event, '${c.id}')">⚡ Aplicar Juros no Atraso</button>
+                        </div>
+
+                        <div class="loan-box">
+                            <div class="loan-summary">
+                                <div><span>Capital Cedido</span><b>${fMoeda(c.capPuro)}</b></div>
+                                <div><span>Total Combinado</span><b>${fMoeda(c.totalComJuros)}</b></div>
+                                <div><span>Telefone</span><small>${c.tel || 'Não inf.'}</small></div>
+                                <div><span>CPF/CNPJ</span><small>${c.cpf || 'Não inf.'}</small></div>
+                            </div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead><tr><th>Nº</th><th>Vencimento</th><th>Valor Total</th><th>Falta Pagar</th><th>Status</th><th>Ação</th></tr></thead>
+                                    <tbody>
+                                        ${c.parcelas.map(p => `
+                                            <tr>
+                                                <td>${p.numero}</td><td>${p.vencimento}</td><td>${fMoeda(p.valorTotal)}</td>
+                                                <td class="${p.valorSaldo > 0 ? 'red':''}">${fMoeda(p.valorSaldo)}</td>
+                                                <td><span class="status-dot ${p.status}"></span> <small style="text-transform:uppercase; font-size:0.75rem;">${p.status}</small></td>
+                                                <td>${p.status !== 'pago' ? `<button class="btn small good" onclick="abrirModalBaixa(event, '${c.id}', ${p.numero})">Receber</button>` : `<span style="color:var(--success);">✓ Pago</span>`}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div style="margin-top:1.5rem; text-align:right;"><button class="btn danger small" onclick="deletarContrato('${c.id}')">❌ Remover Todo o Contrato</button></div>
+                        </div>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+        document.getElementById('filtro-cliente-nome').oninput = renderizarClientes;
+
+        function deletarContrato(id) {
+            if (confirm("Tem certeza que deseja apagar permanentemente esse contrato?")) {
+                DB.clientes = DB.clientes.filter(c => c.id !== id);
+                showToast("Contrato deletado.");
+                salvarBanco();
+            }
+        }
+
+        function renderizarBalanceteJuros() {
+            const container = document.getElementById('balancete-container');
+            container.innerHTML = '';
+            let balanceteAgrupado = {};
+
+            DB.clientes.forEach(c => {
+                c.parcelas.forEach(p => {
+                    if (p.pagamentos && p.pagamentos.length > 0) {
+                        const partesData = p.vencimento.split('/');
+                        if (partesData.length === 3) {
+                            const mesAnoChave = `${partesData[1]}/${partesData[2]}`;
+                            let totalPagoNaParc = p.pagamentos.reduce((acc, pg) => acc + pg.valor, 0);
+                            let proporcaoPaga = totalPagoNaParc / p.valorTotal;
+                            let lucroProporcional = parseFloat((p.valorLucro * proporcaoPaga).toFixed(2));
+
+                            if (lucroProporcional > 0) {
+                                if (!balanceteAgrupado[mesAnoChave]) {
+                                    balanceteAgrupado[mesAnoChave] = { lucroTotalPeriodo: 0, registros: [] };
+                                }
+                                balanceteAgrupado[mesAnoChave].lucroTotalPeriodo += lucroProporcional;
+                                balanceteAgrupado[mesAnoChave].registros.push({
+                                    cliente: c.nome, parcelaInfo: `${p.numero}ª Parc`, vencimento: p.vencimento, valorPago: totalPagoNaParc, lucroGerado: lucroProporcional
+                                });
+                            }
+                        }
+                    }
+                });
+            });
+
+            const chavesOrdenadas = Object.keys(balanceteAgrupado).sort((a, b) => {
+                const [mesA, anoA] = a.split('/').map(Number);
+                const [mesB, anoB] = b.split('/').map(Number);
+                return anoB !== anoA ? anoB - anoA : mesB - mesA;
+            });
+
+            if (chavesOrdenadas.length === 0) {
+                container.innerHTML = `<div class="panel-box" style="text-align:center; color:var(--text-muted);">Nenhum juros recebido ainda.</div>`;
+                return;
+            }
+
+            chavesOrdenadas.forEach(mesAno => {
+                const dadosPeriodo = balanceteAgrupado[mesAno];
+                const blocoBox = document.createElement('div');
+                blocoBox.className = 'panel-box';
+                blocoBox.style.borderLeft = '4px solid var(--success)';
+                blocoBox.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+                        <h3 style="margin-bottom:0; border-bottom:none; padding-bottom:0;">📅 Competência: ${mesAno}</h3>
+                        <div style="background:var(--success-bg); padding:0.4rem 0.8rem; border-radius:4px; font-weight:700;">Lucro do Mês: ${fMoeda(dadosPeriodo.lucroTotalPeriodo)}</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Total Pago</th><th>Lucro (Juros)</th></tr></thead>
+                            <tbody>
+                                ${dadosPeriodo.registros.map(r => `<tr><td><b>${r.cliente}</b></td><td>${r.parcelaInfo}</td><td>${r.vencimento}</td><td>${fMoeda(r.valorPago)}</td><td class="green">+ ${fMoeda(r.lucroGerado)}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+                container.appendChild(blocoBox);
+            });
+        }
+
+        carregarBanco();
+    </script>
+</body>
+</html>
